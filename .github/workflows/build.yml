@@ -8,20 +8,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - name: Build APK with Capacitor
         run: |
           mkdir www && cp index.html www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "BSP" "com.bsp" --web-dir=www
           npx cap add android
-          mkdir assets && cp icon.png assets/icon-only.png
-          npx @capacitor/assets generate --android
+          if [ -f "icon.png" ]; then
+            mkdir assets && cp icon.png assets/icon-only.png
+            npx capacitor-assets generate --android
+          fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
